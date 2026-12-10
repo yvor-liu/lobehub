@@ -131,6 +131,7 @@ export const execAgentTurn = async (
     deviceId: requestedDeviceId,
     requireDevice,
     localDeviceId,
+    sourceDeviceId,
     botPlatformContext,
     discordContext,
     existingMessageIds = [],
@@ -330,6 +331,7 @@ export const execAgentTurn = async (
         agent: {
           autoSkillIds,
           chatConfig: agentConfig.chatConfig,
+          createdAt: agentConfig.createdAt,
           disabledPluginIds,
           plugins: agentConfig.plugins,
         },
@@ -586,6 +588,7 @@ export const execAgentTurn = async (
         selectedSkillIds,
         selectedToolIds,
         shareGate,
+        sourceDeviceId,
         steer,
         throwIfExecutionAborted,
         title,

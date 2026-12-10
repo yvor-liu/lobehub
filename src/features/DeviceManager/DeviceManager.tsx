@@ -37,6 +37,7 @@ import ManagedDeviceCreateEntry from '@/business/client/features/ManagedDeviceCr
 import { useManagedDeviceFeatured } from '@/business/client/hooks/useManagedDeviceFeatured';
 import AsyncBoundary from '@/components/AsyncBoundary';
 import VisibilityFilter from '@/components/VisibilityFilter';
+import { ICON_DISPLAY_SIZE, ICON_SIZE } from '@/const/iconSize';
 import SettingsPageActions, {
   SettingsPageActionsContext,
 } from '@/features/Settings/features/SettingsPageActions';
@@ -181,7 +182,7 @@ const styles = createStaticStyles(({ css }) => ({
   `,
   sectionCount: css`
     padding-block: 1px;
-    padding-inline: 7px;
+    padding-inline: 6px;
     border-radius: 999px;
 
     font-size: ${cssVar.fontSizeSM};
@@ -219,7 +220,7 @@ const ConnectOption = memo<ConnectOptionProps>(({ icon, title, desc, badge, onCl
     }}
   >
     <span className={styles.optionIcon}>
-      <Icon icon={icon} size={20} />
+      <Icon icon={icon} size={ICON_SIZE.xl} />
     </span>
     <Flexbox flex={1} gap={4} style={{ minWidth: 0 }}>
       <Flexbox horizontal align={'center'} gap={8}>
@@ -230,7 +231,11 @@ const ConnectOption = memo<ConnectOptionProps>(({ icon, title, desc, badge, onCl
         {desc}
       </Text>
     </Flexbox>
-    <Icon icon={ChevronRightIcon} size={16} style={{ color: cssVar.colorTextQuaternary }} />
+    <Icon
+      icon={ChevronRightIcon}
+      size={ICON_SIZE.md}
+      style={{ color: cssVar.colorTextQuaternary }}
+    />
   </Flexbox>
 ));
 
@@ -262,7 +267,7 @@ const Capabilities = memo(() => {
         {items.map((cap) => (
           <Flexbox className={styles.capabilityCard} gap={12} key={cap.title}>
             <span className={styles.capabilityIcon}>
-              <Icon icon={cap.icon} size={18} />
+              <Icon icon={cap.icon} size={ICON_SIZE.lg} />
             </span>
             <Flexbox gap={4}>
               <Text weight={500}>{cap.title}</Text>
@@ -331,6 +336,7 @@ const DeviceManager = memo<DeviceManagerProps>((props) => {
   // Computed over the whole list, so a filter never changes what a card shows.
   const idFragments = useMemo(() => duplicateNameIdFragments(devices), [devices]);
   const isSearching = keyword.trim().length > 0;
+  const showSearch = devices.length >= 4 || isSearching;
   // A device connected from here starts private; its card menu publishes it.
   const createVisibility: DeviceVisibility | undefined = isWorkspace ? 'private' : undefined;
   // A persisted copy with no row for this scope is not proof the pool is
@@ -371,7 +377,7 @@ const DeviceManager = memo<DeviceManagerProps>((props) => {
           >
             <Flexbox horizontal align={'center'} flex={1} gap={16} style={{ minWidth: 220 }}>
               <span className={styles.optionIcon}>
-                <Icon icon={TerminalIcon} size={20} />
+                <Icon icon={TerminalIcon} size={ICON_SIZE.xl} />
               </span>
               <Flexbox flex={1} gap={4} style={{ minWidth: 0 }}>
                 <Text weight={500}>{t('devices.empty.methodCli.title')}</Text>
@@ -416,7 +422,7 @@ const DeviceManager = memo<DeviceManagerProps>((props) => {
       <Flexbox className={styles.emptyCard}>
         <Flexbox align={'center'} className={styles.emptyHero} gap={12}>
           <span className={styles.heroIcon}>
-            <Icon icon={isWorkspace ? ServerIcon : MonitorDownIcon} size={28} />
+            <Icon icon={isWorkspace ? ServerIcon : MonitorDownIcon} size={ICON_DISPLAY_SIZE.xs} />
           </span>
           <Text fontSize={18} weight={600}>
             {t(isWorkspace ? 'workspaceSetting.devices.heroTitle' : 'devices.empty.title')}
@@ -481,7 +487,7 @@ const DeviceManager = memo<DeviceManagerProps>((props) => {
       style={{ flex: 'none', maxWidth: '100%' }}
       wrap={'wrap'}
     >
-      {devices.length > 0 && (
+      {showSearch && (
         <SearchBar
           allowClear
           aria-label={t('devices.search.placeholder')}
@@ -618,7 +624,7 @@ const DeviceManager = memo<DeviceManagerProps>((props) => {
       onOpen={() => onOpenDevice(device.deviceId)}
     />
   );
-  const companionCard = isManagedFeatured && !isSearching && managedDevices.length > 0 && (
+  const companionCard = isManagedFeatured && !isSearching && (
     <ManagedDeviceCreateEntry
       key={managedCount}
       placement={'card'}
@@ -669,7 +675,12 @@ const DeviceManager = memo<DeviceManagerProps>((props) => {
             </Flexbox>
           )}
 
-          {showOwn && <DeviceGrid>{ownDevices.map(renderDevice)}</DeviceGrid>}
+          {showOwn && (
+            <DeviceGrid>
+              {ownDevices.map(renderDevice)}
+              {managedCount === 0 && companionCard}
+            </DeviceGrid>
+          )}
           {hasBothKinds && !showCloud && !showOwn && (
             // The filters left this tab empty while the other still matches.
             <Empty
@@ -680,15 +691,6 @@ const DeviceManager = memo<DeviceManagerProps>((props) => {
                   ? t('devices.search.empty', { keyword: keyword.trim() })
                   : t('visibilityFilter.empty', { ns: 'common' })
               }
-            />
-          )}
-          {/* Creation eligibility and quota arrive independently of the device replica.
-              The banner stays below the grid so a late entry cannot push cards down. */}
-          {isManagedFeatured && !isSearching && managedCount === 0 && (
-            <ManagedDeviceCreateEntry
-              placement={'banner'}
-              scope={scope}
-              visibility={createVisibility}
             />
           )}
         </Flexbox>
