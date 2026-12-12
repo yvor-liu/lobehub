@@ -1,5 +1,5 @@
 {
-  "buildCommand": "VITE_CDN_BASE=/_spa/ bun run build:spa:mobile && bun run build:vercel",
+  "buildCommand": "bun run build:vercel",
   "headers": [
     {
       "source": "/_spa/(.*)",
